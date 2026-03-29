@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NTK SYSTEM - PREVIEW 2026</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Teko:wght@400;600&display=swap');
+
+        :root {
+            --vip-gold: #ffcc00;
+            --gold-glow: 0 0 20px rgba(255, 204, 0, 0.6);
+            --dark-bg: #030303;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Teko', sans-serif; }
+
+        body {
+            background-color: var(--dark-bg);
+            color: #fff;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Hiệu ứng hạt vàng ngập màn hình */
+        #particles-js {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* MÀN HÌNH ĐĂNG NHẬP */
+        #login-screen {
+            position: relative;
+            z-index: 10;
+            background: rgba(10, 10, 10, 0.9);
+            padding: 40px;
+            border-radius: 15px;
+            border: 2px solid var(--vip-gold);
+            box-shadow: var(--gold-glow);
+            text-align: center;
+            width: 350px;
+            backdrop-filter: blur(10px);
+        }
+
+        #login-screen h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--vip-gold);
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            letter-spacing: 3px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .input-group input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 204, 0, 0.3);
+            padding: 12px 45px 12px 15px;
+            color: var(--vip-gold);
+            font-size: 1.5rem;
+            border-radius: 5px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus { border-color: var(--vip-gold); box-shadow: 0 0 10px rgba(255, 204, 0, 0.2); }
+
+        .input-group i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--vip-gold);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .login-btn {
+            width: 100%;
+            background: var(--vip-gold);
+            color: #000;
+            border: none;
+            padding: 10px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        .login-btn:hover { transform: scale(1.05); box-shadow: 0 0 20px var(--vip-gold); }
+
+        /* GIAO DIỆN CHÍNH (ẨN KHI CHƯA LOGIN) */
+        #main-app {
+            display: none;
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 900px;
+            background: rgba(10, 10, 10, 0.85);
+            border: 1px solid var(--vip-gold);
+            padding: 30px;
+            border-radius: 10px;
+            backdrop-filter: blur(15px);
+        }
+
+        .header-main {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header-main h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            color: var(--vip-gold);
+            text-shadow: var(--gold-glow);
+        }
+
+        /* Grid Chức năng */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .card i { font-size: 2.5rem; color: #555; margin-bottom: 10px; }
+        .card:hover { border-color: var(--vip-gold); background: rgba(255, 204, 0, 0.05); }
+        .card.active { border-color: var(--vip-gold); color: var(--vip-gold); box-shadow: var(--gold-glow); }
+        .card.active i { color: var(--vip-gold); }
+
+        /* Terminal Effect */
+        #loading {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            z-index: 100;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--vip-gold);
+        }
+
+        .footer { text-align: center; margin-top: 30px; color: #555; font-size: 1.2rem; }
+        .footer span { color: var(--vip-gold); }
+
+    </style>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+
+    <div id="login-screen">
+        <h2>NTK VIP</h2>
+        <p style="color: #888; margin-bottom: 20px;">ENTER ACCESS KEY</p>
+        <div class="input-group">
+            <input type="password" id="keyInput" placeholder="Enter Key...">
+            <i class="fa-solid fa-eye" id="toggleEye" onclick="togglePass()"></i>
+        </div>
+        <button class="login-btn" onclick="checkKey()">LOGIN SYSTEM</button>
+        <p id="error-msg" style="color: red; margin-top: 10px; display: none;">SAI KEY RỒI!</p>
+    </div>
+
+    <div id="main-app">
+        <div class="header-main">
+            <h1>NTK GLOBAL TOOL</h1>
+            <div style="border: 1px solid var(--vip-gold); display: inline-block; padding: 2px 15px; color: var(--vip-gold);">PREMIUM CONNECTED</div>
+        </div>
+
+        <div class="grid">
+            <div class="card" onclick="run(this, 'DELETING IP...')"><i class="fa-solid fa-mask"></i><br>XÓA IP ẨN DANH</div>
+            <div class="card" onclick="run(this, 'SCANNING DATA...')"><i class="fa-solid fa-magnifying-glass-chart"></i><br>SOI CẦU SIÊU CẤP</div>
+            <div class="card" onclick="run(this, 'CLEARING CODES...')"><i class="fa-solid fa-code-compare"></i><br>XÓA MÃ ẨN</div>
+            <div class="card" onclick="run(this, 'BOOSTING...')"><i class="fa-solid fa-gauge-high"></i><br>TĂNG TỈ LỆ THẮNG</div>
+            <div class="card" onclick="run(this, 'INJECTING...')"><i class="fa-solid fa-syringe"></i><br>TIÊM SCRIPT VIP</div>
+            <div class="card" onclick="run(this, 'TRIGGERING...')"><i class="fa-solid fa-clover"></i><br>ÉP NỔ HŨ ALL</div>
+        </div>
+
+        <div class="footer">
+            AUTHORIZED BY <span>NTK CENTER</span> | SERVER 2026A
+        </div>
+    </div>
+
+    <div id="loading">
+        <i class="fa-solid fa-gear fa-spin" style="font-size: 3rem; margin-bottom: 20px;"></i>
+        <h2 id="load-text">PROCESSING...</h2>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        // Cấu hình hạt bay ngập màn hình
+        particlesJS("particles-js", {
+            "particles": {
+                "number": { "value": 80, "density": { "enable": true, "value_area": 800 } },
+                "color": { "value": "#ffcc00" },
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.5, "random": true },
+                "size": { "value": 3, "random": true },
+                "line_linked": { "enable": true, "distance": 150, "color": "#ffcc00", "opacity": 0.2, "width": 1 },
+                "move": { "enable": true, "speed": 2, "direction": "none", "random": true, "out_mode": "out" }
+            }
+        });
+
+        // Hàm ẩn hiện Key
+        function togglePass() {
+            const input = document.getElementById('keyInput');
+            const eye = document.getElementById('toggleEye');
+            if (input.type === "password") {
+                input.type = "text";
+                eye.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = "password";
+                eye.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        // Kiểm tra Key
+        function checkKey() {
+            const key = document.getElementById('keyInput').value;
+            if (key === "VIP2026A") {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+            } else {
+                const err = document.getElementById('error-msg');
+                err.style.display = 'block';
+                setTimeout(() => err.style.display = 'none', 2000);
+            }
+        }
+
+        // Chạy chức năng
+        function run(el, msg) {
+            const loader = document.getElementById('loading');
+            const loadText = document.getElementById('load-text');
+            loader.style.display = 'flex';
+            loadText.innerText = msg;
+            
+            setTimeout(() => {
+                loader.style.display = 'none';
+                el.classList.add('active');
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
